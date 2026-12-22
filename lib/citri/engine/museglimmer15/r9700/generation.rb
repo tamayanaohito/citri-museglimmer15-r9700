@@ -1,7 +1,7 @@
 require_relative 'base'
 require_relative 'muse_generation'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # One-shot generation from a prompt on stdin, with timings (bin/citri-engine).
   module Generation
     extend self

@@ -1,7 +1,7 @@
 require_relative 'base'
 require_relative 'muse_glimmer'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Meta's DFlash2 drafter for Muse Glimmer, as llama.cpp's dflash2 graph
   # runs it, recorded as one sixteen-row prompt schedule. The schedule first
   # injects up to sixteen committed rows (target features, gathered from the

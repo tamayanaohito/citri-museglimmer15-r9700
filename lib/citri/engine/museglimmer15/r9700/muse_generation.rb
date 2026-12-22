@@ -3,7 +3,7 @@ require_relative 'muse_glimmer'
 require_relative 'muse_sampling'
 require_relative 'muse_speculative'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   module Generation
     # Muse Glimmer completion: prompt batches up to the last prompt token,
     # then one token per step.

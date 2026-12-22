@@ -200,23 +200,21 @@ fail:
     return rc;
 }
 
-/* Product names identify RDNA3 under any driver. Enable the other
- * fragment layout only for the tested RADV GFX1201 family. */
-static int rdna3(const VkPhysicalDeviceProperties *props) {
-    static const char *const names[] = {"RX 7", "PRO W7", "NAVI3", "GFX11"};
-    if (props->vendorID != 0x1002) return 0;
-    for (size_t i = 0; i < sizeof(names)/sizeof(*names); ++i)
-        if (strstr(props->deviceName, names[i])) return 1;
+/* RADV can expose only a generic device name. Match the R9700 PCI ID
+ * and check the local heap as well as the tested fragment architecture. */
+static int is_r9700(VkPhysicalDevice device, const VkPhysicalDeviceProperties *props) {
+    if (props->vendorID != 0x1002 || props->deviceID != 0x7551 ||
+        props->deviceType != VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ||
+        !strstr(props->deviceName, "RADV GFX1201")) return 0;
+    VkPhysicalDeviceMemoryProperties memory;
+    vkGetPhysicalDeviceMemoryProperties(device, &memory);
+    for (uint32_t i = 0; i < memory.memoryHeapCount; ++i)
+        if ((memory.memoryHeaps[i].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) &&
+            memory.memoryHeaps[i].size >= 32000000000ULL) return 1;
     return 0;
 }
 
-static int gfx1201(const VkPhysicalDeviceProperties *props) {
-    return props->vendorID == 0x1002 && props->deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU &&
-           strstr(props->deviceName, "RADV GFX1201") != NULL;
-}
-
-/* The GPU at index, or else the most preferred supported Radeon: an RX 7900 XTX
- * (the target), then another discrete GPU, then an integrated one. */
+/* Require the specified index if provided. Otherwise take the first R9700. */
 static VkResult select_gpu(VkInstance instance, int index, VkPhysicalDevice *gpu,
                            VkPhysicalDeviceProperties *props, char *error) {
     uint32_t count = 0;
@@ -226,19 +224,20 @@ static VkResult select_gpu(VkInstance instance, int index, VkPhysicalDevice *gpu
     if (!devices) return VK_ERROR_OUT_OF_HOST_MEMORY;
     rc = vkEnumeratePhysicalDevices(instance, &count, devices);
     if (rc != VK_SUCCESS && rc != VK_INCOMPLETE) { free(devices); return rc; }
-    int best = -1, best_rank = 3;
+    int best = -1;
     for (uint32_t i = 0; i < count; ++i) {
         if (index >= 0 && i != (uint32_t)index) continue;
         VkPhysicalDeviceProperties p;
         vkGetPhysicalDeviceProperties(devices[i], &p);
-        if (!rdna3(&p) && !gfx1201(&p)) {
+        if (!is_r9700(devices[i], &p)) {
             if (index >= 0)
                 snprintf(error, VK_MAX_PHYSICAL_DEVICE_NAME_SIZE + 128,
-                         "Vulkan GPU %u is %s. Citri requires RDNA3 or RADV GFX1201.", i, p.deviceName);
+                         "Vulkan GPU %u is %s. Citri requires R9700 (32 GB, RADV GFX1201).", i, p.deviceName);
             continue;
         }
-        int rank = strstr(p.deviceName, "7900 XTX") ? 0 : p.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ? 1 : 2;
-        if (rank < best_rank) { best = (int)i; best_rank = rank; *props = p; }
+        best = (int)i;
+        *props = p;
+        break;
     }
     if (best >= 0) {
         *gpu = devices[best];
@@ -251,7 +250,7 @@ static VkResult select_gpu(VkInstance instance, int index, VkPhysicalDevice *gpu
         if (index >= 0)
             snprintf(error, VK_MAX_PHYSICAL_DEVICE_NAME_SIZE + 128, "Vulkan GPU index %d was not found", index);
         else
-            strcpy(error, "No RDNA3 or RADV GFX1201 device is visible to Vulkan");
+            strcpy(error, "No R9700 (32 GB, RADV GFX1201) device is visible to Vulkan");
     }
     return VK_ERROR_INITIALIZATION_FAILED;
 }

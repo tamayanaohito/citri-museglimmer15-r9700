@@ -1,7 +1,7 @@
 require_relative 'base'
 require_relative 'compute'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   module DFlash2
     # For greedy decoding, estimate the chance of reaching each proposal and
     # trade the expected committed prefix against the measured whole-round cost.

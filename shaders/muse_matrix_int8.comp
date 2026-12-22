@@ -18,7 +18,7 @@
 // eight products. Each half group of 128 columns stages in shared memory:
 // the weights' codes as int8 rows, and the activation codes copied from the
 // Q8 blocks as token rows. The accumulator layout (element i of lane
-// l: row 2i+l/16, column l%16) is checked at startup; a mismatch writes NaN.
+// l: row i+8*(l/16), column l%16) is checked at startup; a mismatch writes NaN.
 //
 // SWIGLU builds the FFN's gate and up products in one: a workgroup's rows
 // alternate sixteen gate rows (weights a) and the same sixteen up rows
@@ -140,11 +140,7 @@ void main() {
         MAT(int32_t,gl_MatrixUseAccumulator) index;
         coopMatLoad(index,layout_probe,0,16,gl_CooperativeMatrixLayoutRowMajor);
         bool ok=index.length()==8;
-#ifdef CITRI_GFX1201
         for(uint i=0;i<8 && ok;i++) ok=uint(index[i])==(i+8*(lane/16))*16+lane%16;
-#else
-        for(uint i=0;i<8 && ok;i++) ok=uint(index[i])==(2*i+lane/16)*16+lane%16;
-#endif
         expected=subgroupAll(ok);
     }
 
@@ -191,11 +187,7 @@ void main() {
         [[unroll]] for(uint c=0;c<4;c++) {
             float total=float(totals[wave_token+16*c+lane%16]);
             [[unroll]] for(uint r=0;r<2;r++) [[unroll]] for(uint i=0;i<8;i++) {
-#ifdef CITRI_GFX1201
                 vec2 f=factors[wave_row+16*r+i+8*(lane/16)];
-#else
-                vec2 f=factors[wave_row+16*r+2*i+lane/16];
-#endif
                 acc[r][c][i]+=f.x*float(sums[r][c][i])+f.y*total;
             }
         }
@@ -211,11 +203,7 @@ void main() {
         [[unroll]] for(uint i=0;i<8;i++) {
             float gate=acc[0][c][i]*xs, up=acc[1][c][i]*xs;
             float h=gate/(1.0+exp(-gate))*up+poison;
-#ifdef CITRI_GFX1201
             w[p.outvec+t*p.rows+out0+i+8*(lane/16)]=floatBitsToUint(h);
-#else
-            w[p.outvec+t*p.rows+out0+2*i+lane/16]=floatBitsToUint(h);
-#endif
             ss+=h*h;
             peak=max(peak,abs(h));
         }
@@ -236,11 +224,7 @@ void main() {
         uint t=token0+wave_token+16*c+lane%16;
         float xs=uintBitsToFloat(w[p.qx+t*blocks*10]);
         [[unroll]] for(uint r=0;r<2;r++) [[unroll]] for(uint i=0;i<8;i++) {
-#ifdef CITRI_GFX1201
             uint row=row0+wave_row+16*r+i+8*(lane/16);
-#else
-            uint row=row0+wave_row+16*r+2*i+lane/16;
-#endif
             float v=acc[r][c][i]*xs+poison;
             if(p.residual!=0) v+=uintBitsToFloat(w[p.residual+t*p.rows+row]);
             w[p.outvec+t*p.rows+row]=floatBitsToUint(v);

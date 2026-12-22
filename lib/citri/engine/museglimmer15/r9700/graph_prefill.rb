@@ -1,5 +1,5 @@
 require_relative 'base'
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   class Graph
     def prompt_times(ctx, base = @prompt_base, params_buffer = @prompt_params, dispatches = @prompt_dispatches)
       return {} unless dispatches

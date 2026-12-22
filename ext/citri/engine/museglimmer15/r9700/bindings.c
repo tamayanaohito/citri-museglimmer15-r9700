@@ -157,8 +157,8 @@ void citri_transfer_file(int fd, int64_t pos, char *p, size_t left, int restore,
 
 // The engine class is defined in Ruby before this library loads; its native
 // classes nest under it so that other engines' libraries can coexist.
-void Init_citri_museglimmer15_rx7900xtx(void) {
-    VALUE citri = rb_path2class("Citri::Engine::MuseGlimmer15::RX7900XTX");
+void Init_citri_museglimmer15_r9700(void) {
+    VALUE citri = rb_path2class("Citri::Engine::MuseGlimmer15::R9700");
     buffer_class = rb_define_class_under(citri, "Buffer", rb_cObject);
     rb_undef_alloc_func(buffer_class);
     rb_define_method(buffer_class, "+", buffer_add, 1);

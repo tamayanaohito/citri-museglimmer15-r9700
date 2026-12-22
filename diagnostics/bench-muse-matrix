@@ -8,12 +8,12 @@
 # not stay in the 96 MB Infinity Cache. VERIFY=1 times muse_verify_int8's
 # grid for TOKENS rows (default 16); TILE=1 times tile_prompt for them
 # (8 rows per workgroup row). TOKEN_TILE=N: tokens per workgroup (default 128).
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/compute'
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/gguf'
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/weights'
+require_relative '../lib/citri/engine/museglimmer15/r9700/compute'
+require_relative '../lib/citri/engine/museglimmer15/r9700/gguf'
+require_relative '../lib/citri/engine/museglimmer15/r9700/weights'
 abort "usage: #{$0} MODEL.gguf [TENSOR [SHADER]]" if ARGV.empty?
-vk = Citri::Engine::MuseGlimmer15::RX7900XTX::Compute
-model = Citri::Engine::MuseGlimmer15::RX7900XTX::GGUF.new(ARGV[0])
+vk = Citri::Engine::MuseGlimmer15::R9700::Compute
+model = Citri::Engine::MuseGlimmer15::R9700::GGUF.new(ARGV[0])
 tensor = model.tensors.fetch(ARGV.fetch(1, 'blk.0.ffn_gate.weight'))
 shader = File.expand_path("../build/#{ARGV.fetch(2, 'muse_matrix_int8')}.spv", __dir__)
 cols, rows = tensor.dims
@@ -33,14 +33,14 @@ blocks = cols/32
 tables = File.binread(File.expand_path('../build/iq-tables.bin', __dir__))
 layout = {}
 words = 0
-{ weights: tensors.size*((Citri::Engine::MuseGlimmer15::RX7900XTX::Weights.row_size(tensor)*rows+3)/4+15)/16*16, stats: batch*rows/4, qx: [batch,16].max*blocks*10, out: batch*rows, tables: tables.bytesize/4 }.each do |name, n|
+{ weights: tensors.size*((Citri::Engine::MuseGlimmer15::R9700::Weights.row_size(tensor)*rows+3)/4+15)/16*16, stats: batch*rows/4, qx: [batch,16].max*blocks*10, out: batch*rows, tables: tables.bytesize/4 }.each do |name, n|
   layout[name] = words
   words += (n+15)/16*16
 end
 vk.open(words*4, shader) do |ctx, arena|
   puts vk.device_name(ctx).to_s
-  stride = ((Citri::Engine::MuseGlimmer15::RX7900XTX::Weights.row_size(tensor)*rows+3)/4+15)/16*16
-  File.open(model.path, 'rb') { |io| tensors.each_with_index { |t, l| Citri::Engine::MuseGlimmer15::RX7900XTX::Weights.load(io, t, arena+(layout[:weights]+l*stride)*4, false, tile_words: :compact) } }
+  stride = ((Citri::Engine::MuseGlimmer15::R9700::Weights.row_size(tensor)*rows+3)/4+15)/16*16
+  File.open(model.path, 'rb') { |io| tensors.each_with_index { |t, l| Citri::Engine::MuseGlimmer15::R9700::Weights.load(io, t, arena+(layout[:weights]+l*stride)*4, false, tile_words: :compact) } }
   rng = Random.new(5)
   qx = (0...[batch,16].max).map do |t|
     scale = [rng.rand(0.001..0.01)].pack('e')
@@ -53,7 +53,7 @@ vk.open(words*4, shader) do |ctx, arena|
   arena[layout[:tables]*4, tables.bytesize] = tables
   vk.check(vk.upload(ctx))
   code = File.binread(shader)
-  format = 32 + Citri::Engine::MuseGlimmer15::RX7900XTX::GGUF::TYPES.index(tensor.type)
+  format = 32 + Citri::Engine::MuseGlimmer15::R9700::GGUF::TYPES.index(tensor.type)
   vk.check(vk.add_wave32_variant(ctx, code, code.bytesize, 2, [format, grid_rows && swiglu ? format : 0].pack('L2')))
   REPEATS = Integer(ENV.fetch('REPEATS', 20))
   REPEATS.times do |i|

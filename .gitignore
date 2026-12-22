@@ -1,3 +1,4 @@
 /build/
-/ext/citri/engine/museglimmer15/rx7900xtx/submodules.pin
+/ext/citri/engine/museglimmer15/r9700/submodules.pin
 /*.gem
+/.gems/

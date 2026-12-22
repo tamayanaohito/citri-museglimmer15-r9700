@@ -17,16 +17,16 @@ task native: :submodule do
   %w[RUBY_HEADER_DIR RUBY_ARCH_HEADER_DIR].each do |key|
     options << "-D#{key}=#{ENV.fetch(key)}" if ENV.key?(key)
   end
-  sh 'cmake', '-S', 'ext/citri/engine/museglimmer15/rx7900xtx', '-B', NATIVE_BUILD, '-DCMAKE_BUILD_TYPE=Release', '-DGGML_NATIVE=ON',
+  sh 'cmake', '-S', 'ext/citri/engine/museglimmer15/r9700', '-B', NATIVE_BUILD, '-DCMAKE_BUILD_TYPE=Release', '-DGGML_NATIVE=ON',
      "-DRUBY_HEADER_HINT=#{RbConfig::CONFIG.fetch('rubyhdrdir')}",
      "-DRUBY_ARCH_HEADER_HINT=#{RbConfig::CONFIG.fetch('rubyarchhdrdir')}",
      "-DRUBY_DLEXT=#{RbConfig::CONFIG.fetch('DLEXT')}", *options
-  sh 'cmake', '--build', NATIVE_BUILD, '--parallel', JOBS, '--target', 'citri_museglimmer15_rx7900xtx'
+  sh 'cmake', '--build', NATIVE_BUILD, '--parallel', JOBS, '--target', 'citri_museglimmer15_r9700'
 end
 
 desc 'Compile Vulkan shaders and quantization tables'
 task shaders: :submodule do
-  sh 'make', '-f', 'ext/citri/engine/museglimmer15/rx7900xtx/shaders.mk', '-j', JOBS, 'all'
+  sh 'make', '-f', 'ext/citri/engine/museglimmer15/r9700/shaders.mk', '-j', JOBS, 'all'
 end
 
 desc 'Build Citri'
@@ -64,7 +64,7 @@ task test: :native do
   Dir['test/*_test.rb'].sort.each { |file| ruby file }
 end
 
-ENGINE_EXT = 'ext/citri/engine/museglimmer15/rx7900xtx'
+ENGINE_EXT = 'ext/citri/engine/museglimmer15/r9700'
 
 desc 'Build the gem; it pins the committed submodule commits, which gem install fetches'
 task :gem do
@@ -76,5 +76,5 @@ task :gem do
     "#{path} #{url} #{commit}\n"
   end
   File.write("#{ENGINE_EXT}/submodules.pin", pins.join)
-  sh 'gem', 'build', 'citri-museglimmer15-rx7900xtx.gemspec'
+  sh 'gem', 'build', 'citri-museglimmer15-r9700.gemspec'
 end

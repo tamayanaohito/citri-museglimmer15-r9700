@@ -57,8 +57,8 @@ int main(int argc, char **argv) {
     if (std::getenv("CITRI_REFERENCE_VULKAN")) {
         ggml_backend_load_all();
         devices[0] = ggml_backend_dev_by_name("Vulkan0");
-        if (!devices[0] || !std::strstr(ggml_backend_dev_description(devices[0]), "7900 XTX")) {
-            std::fprintf(stderr, "reference requires an RX 7900 XTX as Vulkan0\n");
+        if (!devices[0] || !std::strstr(ggml_backend_dev_description(devices[0]), "RADV GFX1201")) {
+            std::fprintf(stderr, "reference requires an R9700 as Vulkan0\n");
             return 1;
         }
         mp.devices = devices;

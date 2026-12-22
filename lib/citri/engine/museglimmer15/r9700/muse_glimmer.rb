@@ -2,7 +2,7 @@ require_relative 'base'
 require_relative 'graph'
 require_relative 'sampling'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Single-sequence Muse Glimmer text decode: a dense trunk whose layers repeat
   # three sliding-window layers with rotary positions and one full-attention
   # layer without them. Quantized matrices use the compact tile layout,

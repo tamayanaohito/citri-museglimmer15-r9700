@@ -31,7 +31,7 @@ parser = OptionParser.new do |o|
   o.on('--dflash2-confidence P', Float, 'Draft confidence cutoff (default 0.35)') { |v| options[:confidence] = v }
   o.on('--prefill-batch N', '--batch N', Integer, 'Override the prompt batch width') { |v| options[:batch] = v }
   o.on('--label NAME', 'Save stdout as NAME.txt and stderr as NAME.log in build/iterate') { |v| options[:label] = v }
-  o.on('--vram', 'Sample the RX 7900 XTX board-wide VRAM counter during the run') { options[:vram] = true }
+  o.on('--vram', 'Sample the R9700 board-wide VRAM counter during the run') { options[:vram] = true }
   o.on('--expect FILE', 'Require generated output to match FILE byte for byte (requires --label)') { |v| options[:expect] = File.expand_path(v) }
   o.on('-h', '--help') { puts o; exit }
 end
@@ -41,8 +41,8 @@ rescue OptionParser::ParseError => e
   abort "#{e.message}\n#{parser}"
 end
 unless options[:model]
-  require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/models'
-  models = Citri::Engine::MuseGlimmer15::RX7900XTX::Models
+  require_relative '../lib/citri/engine/museglimmer15/r9700/models'
+  models = Citri::Engine::MuseGlimmer15::R9700::Models
   options[:model] = models.resolve(models::DEFAULT, false, false, nil).first
 end
 mode = ARGV.shift
@@ -107,9 +107,9 @@ files << draft if draft
 files.compact.each { |f| abort "Missing file #{f}" unless File.file?(f) }
 if options[:vram]
   card = Dir.glob('/sys/class/drm/card*/device/device').find do |path|
-    path.match?(%r{/card[0-9]+/device/device$}) && File.read(path).strip == '0x744c'
+    path.match?(%r{/card[0-9]+/device/device$}) && File.read(path).strip == '0x7551'
   end
-  abort 'RX 7900 XTX VRAM counter unavailable' unless card
+  abort 'R9700 VRAM counter unavailable' unless card
   counter = File.join(File.dirname(card),'mem_info_vram_used')
   total = Integer(File.read(File.join(File.dirname(card),'mem_info_vram_total')))
   baseline = peak = Integer(File.read(counter))
@@ -122,7 +122,7 @@ if options[:vram]
   at_exit do
     sampler.kill.join
     gib = 1024.0**3
-    warn 'RX 7900 XTX board VRAM, sampled every 50 ms: %.3f GiB baseline, %.3f GiB peak, %.3f GiB increase, %.3f GiB total' %
+    warn 'R9700 board VRAM, sampled every 50 ms: %.3f GiB baseline, %.3f GiB peak, %.3f GiB increase, %.3f GiB total' %
       [baseline/gib,peak/gib,(peak-baseline)/gib,total/gib]
   end
 end

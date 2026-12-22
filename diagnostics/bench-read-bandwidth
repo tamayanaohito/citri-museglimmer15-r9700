@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/compute'
+require_relative '../lib/citri/engine/museglimmer15/r9700/compute'
 wave32 = ARGV.delete('--wave32')
 sweep = ARGV.delete('--sweep')
 deferred = ARGV.delete('--defer-neighbors')
@@ -7,7 +7,7 @@ deferred = ARGV.delete('--defer-neighbors')
 # and readback (about 80 us) weigh 1/N as much, as in a decode schedule.
 repeat = (i = ARGV.index('--repeat')) ? Integer(ARGV.slice!(i,2).last) : 1
 abort "usage: #{$0} [--sweep] [--wave32] [--defer-neighbors] [--repeat N]" unless ARGV.empty? && repeat >= 1
-vk = Citri::Engine::MuseGlimmer15::RX7900XTX::Compute
+vk = Citri::Engine::MuseGlimmer15::R9700::Compute
 bytes = 512*1024**2
 groups = bytes/65536
 shader = File.expand_path('../build/read_bandwidth.spv',__dir__)

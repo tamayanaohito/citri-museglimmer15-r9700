@@ -1,4 +1,4 @@
-include ext/citri/engine/museglimmer15/rx7900xtx/shaders.mk
+include ext/citri/engine/museglimmer15/r9700/shaders.mk
 
 .PHONY: diagnostics
 DIAGNOSTIC_SHADERS = f32_matvec iq4_xs_matvec q8_matvec read_bandwidth matrix_peak
@@ -21,7 +21,7 @@ build/matrix_peak.spv: diagnostics/shaders/matrix_peak.comp | build
 
 HIPCC ?= hipcc
 build/bench-cu-split: diagnostics/bench_cu_split.hip | build
-	$(HIPCC) -O3 --offload-arch=gfx1100 $< -o $@
+	$(HIPCC) -O3 --offload-arch=gfx1201 $< -o $@
 
 # Timing ablations of the Muse projection kernels (benchmark-muse-glimmer.md).
 ABLATION_SHADERS = $(foreach a,0 1 2 3,muse_rows_ablation$(a) muse_rows_swiglu_ablation$(a)) \

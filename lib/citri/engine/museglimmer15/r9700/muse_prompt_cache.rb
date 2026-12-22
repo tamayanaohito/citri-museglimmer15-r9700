@@ -3,7 +3,7 @@ require_relative 'core'
 require_relative 'muse_generation'
 require_relative 'shared_region'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # The prompt cache for Muse Glimmer: the target (MuseVerifier) and, with a
   # drafter, DFlash2 decoding. Sessions, parking and checkpoints are the
   # core's; a checkpoint holds the sliding-window rings of the target and the

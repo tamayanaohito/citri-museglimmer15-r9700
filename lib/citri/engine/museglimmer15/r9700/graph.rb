@@ -3,7 +3,7 @@ require_relative 'compute'
 require_relative 'weights'
 require_relative 'graph_prefill'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Single-sequence text decode. Each instance records a consecutive group of layers.
   class Graph
     KERNELS = %w[decode attention_tile prepare].freeze
@@ -104,16 +104,6 @@ class Citri::Engine::MuseGlimmer15::RX7900XTX
 
     attr_accessor :workspace_bytes
 
-    # The device is known only after Compute.open. The initial decode,
-    # attention and prepare shaders are identical on both architectures.
-    GFX1201_KERNELS = %w[
-      muse_matrix_f16 muse_matrix_f16_swiglu muse_matrix_int8
-      muse_matrix_swiglu muse_prompt_attention muse_prompt_attention4
-      muse_prompt_attention4_short muse_prompt_attention_full muse_prompt_attention_full_short
-      muse_prompt_attention_short muse_verify_f16 muse_verify_int8
-      muse_verify_swiglu
-    ].freeze
-
     def shader_path(name)
       dir = workspace_bytes ? 'workspace' : '.'
       File.join(ROOT, "build/#{dir}/#{name}.spv")
@@ -146,8 +136,7 @@ class Citri::Engine::MuseGlimmer15::RX7900XTX
           binaries = {}
           @prompt_kernels.each do |(k,formats),id|
             set_masks&.call(id)
-            binary = name.include?('RADV GFX1201') && GFX1201_KERNELS.include?(k) ? "gfx1201_#{k}" : k
-            code = binaries[k] ||= File.binread(shader_path(binary))
+            code = binaries[k] ||= File.binread(shader_path(k))
             status = if formats
                        Compute.public_send(variant_loader(k),ctx,code,code.bytesize,2,formats.pack('L2'))
                      elsif k == 'prompt_attention'

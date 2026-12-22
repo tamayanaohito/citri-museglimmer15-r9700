@@ -2,7 +2,7 @@ require_relative 'base'
 require_relative 'gguf'
 require_relative 'native'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   module Weights
     def self.row_size(t)
       ggml_row_size(GGUF::TYPES.index(t.type), t.dims.first)

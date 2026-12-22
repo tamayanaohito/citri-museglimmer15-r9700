@@ -1,7 +1,7 @@
 require_relative 'base'
 require_relative 'native'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   module Compute
     # The server owns these resources across requests. Release children before their device.
     class Lifetime

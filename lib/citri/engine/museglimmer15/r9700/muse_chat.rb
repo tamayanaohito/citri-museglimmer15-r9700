@@ -4,7 +4,7 @@ require 'securerandom'
 require_relative 'chat'
 require_relative 'muse_sampling'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Text turns and function calls in Muse Glimmer's GGUF chat template
   # (tokenizer.chat_template), rendered as the template renders them. Message
   # text is escaped as the template's esc() does and marked for Chat.tokens.

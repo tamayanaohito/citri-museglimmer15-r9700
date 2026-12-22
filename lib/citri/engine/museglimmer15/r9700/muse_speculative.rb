@@ -4,7 +4,7 @@ require_relative 'muse_drafter'
 require_relative 'muse_sampling'
 require_relative 'dflash2'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Runs the Muse Glimmer drafter on the target's device. Committed rows
   # stay in the target's tap groups: the drafter gathers them on the GPU, so
   # they must be injected before the target's next run replaces them.

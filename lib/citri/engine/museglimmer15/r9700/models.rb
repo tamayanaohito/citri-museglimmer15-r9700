@@ -1,7 +1,7 @@
 require_relative 'base'
 require_relative 'core'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Models named by -m, fetched from the Hugging Face Hub into its cache,
   # with the drafter and the vision projector their repository ships.
   module Models

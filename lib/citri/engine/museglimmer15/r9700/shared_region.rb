@@ -2,7 +2,7 @@ require 'delegate'
 require_relative 'base'
 require_relative 'compute'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Device memory that the verifier groups' prefill workspaces and the
   # drafter's arena use in turn, when the card cannot hold both: what only
   # each group's prefill reads (MuseVerifierGraph#prefill_ranges) sits at

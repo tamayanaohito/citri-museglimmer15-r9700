@@ -4,7 +4,7 @@ require 'json'
 require 'securerandom'
 require_relative 'sampling'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Text turns, images and function calls in the Qwen4 GGUF chat template.
   class Chat
     IMAGE = '<|vision_start|><|image_pad|><|vision_end|>'

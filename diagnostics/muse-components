@@ -15,8 +15,8 @@
 # The context holds POSITIONS tokens (default 2000) of TEXT (default
 # muse-components.txt, main's benchmark.md, repeated as needed). LIST=1 prints each schedule's dispatch
 # labels and counts instead; DROP=label[,label] (or all) times one removal.
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/muse_speculative'
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/native'
+require_relative '../lib/citri/engine/museglimmer15/r9700/muse_speculative'
+require_relative '../lib/citri/engine/museglimmer15/r9700/native'
 
 module Citri
   module ComponentDrop

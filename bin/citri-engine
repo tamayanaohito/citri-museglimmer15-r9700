@@ -1,9 +1,9 @@
 #!/usr/bin/env ruby
 require 'optparse'
 
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/muse_sampling'
+require_relative '../lib/citri/engine/museglimmer15/r9700/muse_sampling'
 
-M = Citri::Engine::MuseGlimmer15::RX7900XTX
+M = Citri::Engine::MuseGlimmer15::R9700
 
 model = nil
 limit = nil
@@ -14,10 +14,10 @@ generation_options = {}
 request_defaults = {}
 parser = OptionParser.new do |opts|
   opts.banner = "Usage: citri-engine --model PATH [options] < PROMPT.txt\n\n" \
-                'One-shot generation with timings, for benchmarks and profiling. To serve, use citri -e MuseGlimmer15/RX7900XTX.'
+                'One-shot generation with timings, for benchmarks and profiling. To serve, use citri -e MuseGlimmer15/R9700.'
   opts.on('--model PATH', 'Target GGUF (required)') { |path| model = path }
   opts.on('--context-size N', Integer, 'Context capacity in tokens (default 262144)') { |n| context_size = n }
-  opts.on('--gpu INDEX', Integer, 'Vulkan GPU index (default: an RX 7900 XTX, else another RDNA3 Radeon)') do |index|
+  opts.on('--gpu INDEX', Integer, 'Vulkan GPU index (default: first R9700 on RADV)') do |index|
     raise OptionParser::InvalidArgument, 'GPU index must be nonnegative' if index.negative?
     gpu_index = index
   end
@@ -53,7 +53,7 @@ abort '--max-output-tokens must be positive' if limit && !limit.positive?
 abort '--context-size must be positive' unless context_size.positive?
 
 begin
-  require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/generation'
+  require_relative '../lib/citri/engine/museglimmer15/r9700/generation'
   M::Generation.run(model, $stdin.binmode, limit, context_size: context_size, gpu_index: gpu_index, draft: draft,
                     **request_defaults, **generation_options)
 rescue Interrupt

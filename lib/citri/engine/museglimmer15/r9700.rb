@@ -1,18 +1,18 @@
-require_relative 'rx7900xtx/base'
-require_relative 'rx7900xtx/core'
-require_relative 'rx7900xtx/models'
-require_relative 'rx7900xtx/images'
-require_relative 'rx7900xtx/muse_chat'
-require_relative 'rx7900xtx/muse_prompt_cache'
+require_relative 'r9700/base'
+require_relative 'r9700/core'
+require_relative 'r9700/models'
+require_relative 'r9700/images'
+require_relative 'r9700/muse_chat'
+require_relative 'r9700/muse_prompt_cache'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   include Citri::OpenAI
 
   def self.valid_options
     {
       '-m, --model SPEC' => "#{Models::DEFAULT} or unsloth:UD-QUANT (#{Models::UNSLOTH_QUANTS.join(', ')}), downloaded from the Hugging Face Hub, or a local GGUF (default #{Models::DEFAULT})",
       '--context-size N' => 'Context capacity in tokens (default 262144, or less to fit in GPU memory)',
-      '--gpu INDEX' => 'Vulkan GPU index (default: an RX 7900 XTX, else RDNA3 or RADV GFX1201)',
+      '--gpu INDEX' => 'Vulkan GPU index (default: first R9700 on RADV)',
       '--draft FILE' => 'Use this DFlash drafter GGUF (default: the preset\'s)',
       '--disable-draft' => 'Decode without a drafter',
       '--mmproj FILE' => 'Accept images, encoded with this vision projector GGUF (default: the preset\'s)',

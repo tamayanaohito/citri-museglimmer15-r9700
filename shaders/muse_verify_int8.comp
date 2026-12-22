@@ -79,13 +79,8 @@ void main() {
         MAT(int32_t,gl_MatrixUseAccumulator) index;
         MAT(int8_t,gl_MatrixUseA) aindex;
         coopMatLoad(index,layout_probe,0,16,gl_CooperativeMatrixLayoutRowMajor);
-#ifdef CITRI_GFX1201
         bool ok=index.length()==8 && aindex.length()==8;
         for(uint i=0;i<8 && ok;i++) ok=uint(index[i])==(i+8*(lane/16))*16+lane%16;
-#else
-        bool ok=index.length()==8 && aindex.length()==16;
-        for(uint i=0;i<8 && ok;i++) ok=uint(index[i])==(2*i+lane/16)*16+lane%16;
-#endif
         expected=subgroupAll(ok);
     }
 
@@ -134,31 +129,19 @@ void main() {
                 uint x0=words[m0][b], x1=words[m0+1][b];
                 uint part[4]=uint[4](x0&0x0f0f0f0fu,(x0>>4)&0x0f0f0f0fu,x1&0x0f0f0f0fu,(x1>>4)&0x0f0f0f0fu);
                 MAT(int8_t,gl_MatrixUseA) wa;
-#ifdef CITRI_GFX1201
                 [[unroll]] for(uint e=0;e<8;e++) wa[e]=int8_t((part[2*half_index+e/4]>>(8*(e%4)))&255u);
-#else
-                [[unroll]] for(uint e=0;e<16;e++) wa[e]=int8_t((part[e/4]>>(8*(e%4)))&255u);
-#endif
                 sums=coopMatMulAdd(wa,xb[ks],sums);
             }
             float group_total=float(total_h);
             [[unroll]] for(uint i=0;i<8;i++) {
-#ifdef CITRI_GFX1201
                 vec2 f=vec2(subgroupShuffle(factors_h.x,i+8*(lane/16)),subgroupShuffle(factors_h.y,i+8*(lane/16)));
-#else
-                vec2 f=vec2(subgroupShuffle(factors_h.x,2*i+lane/16),subgroupShuffle(factors_h.y,2*i+lane/16));
-#endif
                 acc[i]+=f.x*float(sums[i])+f.y*group_total;
             }
         }
     }
 
     barrier();
-#ifdef CITRI_GFX1201
     [[unroll]] for(uint i=0;i<8;i++) reduced[wave*256+(i+8*(lane/16))*16+lane%16]=floatBitsToUint(acc[i]);
-#else
-    [[unroll]] for(uint i=0;i<8;i++) reduced[wave*256+(2*i+lane/16)*16+lane%16]=floatBitsToUint(acc[i]);
-#endif
     barrier();
     if(wave!=0) return;
 #ifndef SWIGLU

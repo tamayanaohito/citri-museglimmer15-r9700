@@ -3,8 +3,8 @@
 # accumulators, and int8 inputs with int32 accumulators. Each 16x16x16
 # multiply-add counts as 8,192 operations. Timing covers submission
 # through completion, median of 21 rounds after five warm-ups.
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/compute'
-vk = Citri::Engine::MuseGlimmer15::RX7900XTX::Compute
+require_relative '../lib/citri/engine/museglimmer15/r9700/compute'
+vk = Citri::Engine::MuseGlimmer15::R9700::Compute
 shader = File.expand_path('../build/matrix_peak.spv', __dir__)
 groups, iterations, chains, waves = 4096, 2048, 8, 8
 out_words = groups*waves

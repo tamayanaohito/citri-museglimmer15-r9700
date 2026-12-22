@@ -4,7 +4,7 @@ require 'etc'
 require_relative 'native'
 require_relative 'gguf'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Images encoded with the model's mmproj. In a prompt, each image token has
   # a negative ID that is unique per image and token, so that prompt reuse
   # compares images by content. The model sees <|image_pad|> in their place.

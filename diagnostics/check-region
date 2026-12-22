@@ -2,8 +2,8 @@
 # Check shared regions: arena A keeps its tail in a region that arena B
 # occupies wholly, so B's upload overwrites A's tail, and restore_image brings
 # back the ranges A kept. Prints the region page and each step's outcome.
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/compute'
-vk = Citri::Engine::MuseGlimmer15::RX7900XTX::Compute
+require_relative '../lib/citri/engine/museglimmer15/r9700/compute'
+vk = Citri::Engine::MuseGlimmer15::R9700::Compute
 shader = File.expand_path('../build/prepare.spv', __dir__)
 mib = 1 << 20
 failures = 0

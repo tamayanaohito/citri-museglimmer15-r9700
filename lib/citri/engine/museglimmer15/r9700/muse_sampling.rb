@@ -1,7 +1,7 @@
 require_relative 'base'
 require_relative 'sampling'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Muse Glimmer's reasoning strengths, sampling defaults and chat format,
   # as its GGUF and chat template give them.
   class MuseSampling < Sampling

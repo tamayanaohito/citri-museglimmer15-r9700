@@ -41,15 +41,9 @@ void main() {
         MAT(float16_t,gl_MatrixUseB) bindex;
         coopMatLoad(index,layout_probe,0,16,gl_CooperativeMatrixLayoutRowMajor);
         coopMatLoad(bindex,layout_probe,0,16,gl_CooperativeMatrixLayoutRowMajor);
-#ifdef CITRI_GFX1201
         bool ok=index.length()==8 && bindex.length()==8;
         for(uint i=0;i<8 && ok;i++) ok=uint(index[i])==(i+8*(lane/16))*16+lane%16;
         for(uint e=0;e<8 && ok;e++) ok=uint(bindex[e])==(e+8*(lane/16))*16+lane%16;
-#else
-        bool ok=index.length()==8 && bindex.length()==16;
-        for(uint i=0;i<8 && ok;i++) ok=uint(index[i])==(2*i+lane/16)*16+lane%16;
-        for(uint e=0;e<16 && ok;e++) ok=uint(bindex[e])==e*16+lane%16;
-#endif
         expected=subgroupAll(ok);
     }
 
@@ -63,13 +57,8 @@ void main() {
             MAT(float16_t,gl_MatrixUseA) wa;
             coopMatLoad(wa,halves,2*p.a+row0*p.cols+k,p.cols,gl_CooperativeMatrixLayoutRowMajor);
             MAT(float16_t,gl_MatrixUseB) hi, lo;
-#ifdef CITRI_GFX1201
             [[unroll]] for(uint v=0;v<2;v++) {
                 uint at=x_row+k+8*(lane/16)+4*v;
-#else
-            [[unroll]] for(uint v=0;v<4;v++) {
-                uint at=x_row+k+4*v;
-#endif
                 vec4 x=uintBitsToFloat(uvec4(w[at],w[at+1],w[at+2],w[at+3]));
                 f16vec4 h=f16vec4(x);
                 f16vec4 l=f16vec4(x-vec4(h));
@@ -81,11 +70,7 @@ void main() {
     }
 
     barrier();
-#ifdef CITRI_GFX1201
     [[unroll]] for(uint i=0;i<8;i++) reduced[wave*256+(i+8*(lane/16))*16+lane%16]=floatBitsToUint(acc[i]);
-#else
-    [[unroll]] for(uint i=0;i<8;i++) reduced[wave*256+(2*i+lane/16)*16+lane%16]=floatBitsToUint(acc[i]);
-#endif
     barrier();
     if(wave!=0) return;
     float poison=expected ? 0.0 : uintBitsToFloat(0x7fc00000u);

@@ -7,8 +7,8 @@
 # (two products of 128 channels per visible key and query head).
 # FULL=1 times a full-attention layer instead: a 4-bit cache of every
 # position up to the batch's last, in splits of 8,192 slots.
-require_relative '../lib/citri/engine/museglimmer15/rx7900xtx/compute'
-vk = Citri::Engine::MuseGlimmer15::RX7900XTX::Compute
+require_relative '../lib/citri/engine/museglimmer15/r9700/compute'
+vk = Citri::Engine::MuseGlimmer15::R9700::Compute
 start = Integer(ARGV.fetch(0, 10_000))
 shader = File.expand_path("../build/#{ARGV.fetch(1, 'muse_prompt_attention')}.spv", __dir__)
 waves = Integer(ARGV.fetch(2, 8))

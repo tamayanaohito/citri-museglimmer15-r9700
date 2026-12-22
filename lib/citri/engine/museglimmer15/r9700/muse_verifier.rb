@@ -1,7 +1,7 @@
 require_relative 'base'
 require_relative 'muse_glimmer'
 
-class Citri::Engine::MuseGlimmer15::RX7900XTX
+class Citri::Engine::MuseGlimmer15::R9700
   # Muse Glimmer target groups for DFlash2. Besides prompt batches, each group
   # records verification widths 2 to 8 as extra modes, numbered as Qwen4's
   # (and as CITRI_PROFILE_VERIFY_WIDTH selects them). The
